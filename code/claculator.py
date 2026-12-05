@@ -2,6 +2,9 @@ import tkinter as tk
 import math
 import ast
 import operator
+import matplotlib.pyplot as plt
+from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg
+
 
 # WINDOW
 
