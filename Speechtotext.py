@@ -1,4 +1,6 @@
 # Sr is the library used for speech recognition
+from concurrent.futures import thread, wait
+
 import speech_recognition as sr
 from faster_whisper import WhisperModel
 # io is used to handle input and output, such as converting audio data to a file-like object
@@ -11,14 +13,17 @@ from io import BytesIO
 oz = sr.Recognizer ()
 # Iso is the Whisper model used to transcribe the captured audio
 iso = WhisperModel("small.en", device="cpu", compute_type="int8")
-print (" Hello user how can I help you? ")
-input(" Press Enter to start listening")
+def start_recording():  # Function to start recording audio
+    print (" Hello user how can I help you? ")
+    input(" Press Enter to start listening")
 stop_recording = threading.Event()  # Event to signal when to stop recording
+microphone_ready = threading.Event()  # Event to signal when the microphone is ready to start recording
 def record_audio():
     frames = []
     with sr.Microphone() as source:
         oz.adjust_for_ambient_noise(source)
-        print (" Okay, please speak now, Listening...")
+        print (" Okay, please speak now, Listening... ", flush = True) #flush ensures the message is printed immediately
+        microphone_ready.set()  # Signal that the microphone is ready to start recording
         while not stop_recording.is_set():
                 audio = source.stream.read(source.CHUNK) # Read a chunk of audio data from the microphone
                 frames.append(audio)
@@ -31,8 +36,10 @@ def record_audio():
     segments ,info = iso. transcribe(echo,) # Transcribe the audio data using the Whisper model
     for segment in segments:  
         print(segment.text)
+start_recording() # Signal the recording thread to start recording audio
 recording_thread = threading.Thread(target=record_audio)  # Create a thread to record audio
 recording_thread.start()  # Start the recording thread
+microphone_ready.wait()  # Wait for the microphone to be ready before starting recording
 input(" Press Enter to stop recording")  # Wait for the user to press Enter to stop recording
 stop_recording.set()  # Signal the recording thread to stop recording
 recording_thread.join()  # Wait for the recording thread to finish before exiting the program
