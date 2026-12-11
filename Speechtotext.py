@@ -71,8 +71,8 @@ if __name__ == "__main__": # Ensure the code below only runs when the script is 
     # Process the transcription for mathematical expressions
     transcription = transcription.rstrip(".?,! ") # Remove trailing punctuation and spaces from the transcription
     transcription = transcription.lower() # Convert the transcription to lowercase for consistent processing
-    mathematics = {"times": "*", "multiply": "*", "plus": "+", "add": "+", "minus": "-", "subtract": "-", "divided by": "/", "divide": "/", "over": "/"}
-    for word, symbol in mathematics.items():
-        transcription = transcription.replace(word, symbol)
+    mathematics = {"times": "*", "multiply": "*", "plus": "+", "add": "+", "minus": "-", "subtract": "-", "divided by": "/", "divide": "/", "over": "/"} # Dictionary mapping words to mathematical symbols
+    for word, symbol in mathematics.items(): # Replace words with their corresponding mathematical symbols
+        transcription = transcription.replace(word, symbol) # Replace the word with its corresponding mathematical symbol
     print("Processed Transcription:", transcription)
     transcription = transcription.replace("?","")
