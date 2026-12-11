@@ -15,7 +15,9 @@ oz = sr.Recognizer ()
 iso = WhisperModel("small.en", device="cpu", compute_type="int8")
 
 
-
+    # Function to start the recording process and prompt the user to begin speaking
+    # This function prints a greeting, prompts the user to press Enter to start listening,
+    # and sets the necessary events for the recording thread.   
 def start_recording():  # Function to start recording audio
     print (" Hello user how can I help you? ")
     input(" Press Enter to start listening")
@@ -24,7 +26,7 @@ microphone_ready = threading.Event()  # Event to signal when the microphone is r
 transcription_queue = queue.Queue()  # Queue to store transcription results in a thread-safe manner
 
 
-
+    # Function to record audio from the microphone and transcribe it using the Whisper model
 def record_audio():
     frames = []
     with sr.Microphone() as source:
@@ -53,7 +55,7 @@ def record_audio():
         
 
 
-
+    # Main execution block for the script
 if __name__ == "__main__": # Ensure the code below only runs when the script is executed directly
     start_recording() # Signal the recording thread to start recording audio
     recording_thread = threading.Thread(target=record_audio)
@@ -64,3 +66,13 @@ if __name__ == "__main__": # Ensure the code below only runs when the script is 
     recording_thread.join()
     transcription = transcription_queue.get()  # Retrieve the transcription result from the queue
     print("Final Transcription:", transcription)  # Print the final transcription result
+
+
+    # Process the transcription for mathematical expressions
+    transcription = transcription.rstrip(".?,! ") # Remove trailing punctuation and spaces from the transcription
+    transcription = transcription.lower() # Convert the transcription to lowercase for consistent processing
+    mathematics = {"times": "*", "multiply": "*", "plus": "+", "add": "+", "minus": "-", "subtract": "-", "divided by": "/", "divide": "/", "over": "/"}
+    for word, symbol in mathematics.items():
+        transcription = transcription.replace(word, symbol)
+    print("Processed Transcription:", transcription)
+    transcription = transcription.replace("?","")
