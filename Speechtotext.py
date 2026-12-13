@@ -15,6 +15,7 @@ oz = sr.Recognizer ()
 iso = WhisperModel("small.en", device="cpu", compute_type="int8")
 
 
+
     # Function to start the recording process and prompt the user to begin speaking
     # This function prints a greeting, prompts the user to press Enter to start listening,
     # and sets the necessary events for the recording thread.   
@@ -24,6 +25,7 @@ def start_recording():  # Function to start recording audio
 stop_recording = threading.Event()  # Event to signal when to stop recording
 microphone_ready = threading.Event()  # Event to signal when the microphone is ready to start recording
 transcription_queue = queue.Queue()  # Queue to store transcription results in a thread-safe manner
+
 
 
     # Function to record audio from the microphone and transcribe it using the Whisper model
@@ -54,7 +56,6 @@ def record_audio():
 
         
 
-
     # Main execution block for the script
 if __name__ == "__main__": # Ensure the code below only runs when the script is executed directly
     start_recording() # Signal the recording thread to start recording audio
@@ -68,11 +69,17 @@ if __name__ == "__main__": # Ensure the code below only runs when the script is 
     print("Final Transcription:", transcription)  # Print the final transcription result
 
 
+
     # Process the transcription for mathematical expressions
     transcription = transcription.rstrip(".?,! ") # Remove trailing punctuation and spaces from the transcription
     transcription = transcription.lower() # Convert the transcription to lowercase for consistent processing
-    mathematics = {"times": "*", "multiply": "*", "plus": "+", "add": "+", "minus": "-", "subtract": "-", "divided by": "/", "divide": "/", "over": "/"} # Dictionary mapping words to mathematical symbols
+    mathematics = {"times": "*", "multiply": "*", "plus": "+", "add": "+", "minus": "-", "subtract": "-", "divided by": "/", "divide": "/", "over": "/", "added to": "+", "subtracted from": "-", "the solution to": ""} # Dictionary mapping words to mathematical symbols
     for word, symbol in mathematics.items(): # Replace words with their corresponding mathematical symbols
         transcription = transcription.replace(word, symbol) # Replace the word with its corresponding mathematical symbol
-    print("Processed Transcription:", transcription)
     transcription = transcription.replace("?","")
+
+    # Remove phrases
+    phrases_to_remove = ["what is", "calculate", "compute", "can you", "please", "tell me", "how do you", "what's the", "what's the value of", "what's the result of", "what's the answer to", "what's the solution to", "what's the value of", "what's the result of", "what's the answer to", "what's the solution to"] # List of phrases to remove from the transcription
+    for phrase in phrases_to_remove:
+         transcription = transcription.replace(phrase, "")
+    print("Processed Transcription:", transcription)
