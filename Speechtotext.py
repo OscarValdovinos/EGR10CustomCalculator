@@ -54,7 +54,26 @@ def record_audio():
     transcription_queue.put(transcription)  # Store the transcription result in the queue
     return transcription
 
-        
+
+
+# Function to process the transcription for mathematical expressions
+def process_transcription(transcription):
+    transcription = transcription.rstrip(".?,! ") # Remove trailing punctuation and spaces from the transcription
+    transcription = transcription.lower() # Convert the transcription to lowercase for consistent processing
+    mathematics = {"times": "*" , "multiply": "*" , "plus": "+" , "added to": "+" , "add": "+" , "minus": "-" , "subtract": "-" , "divide by": "/" , "divided by": "/" , "divide": "/" , "over": "/" , "opened parentheses": "(" , "closed parentheses": ")" , "open parenthesis": "(" , "close parenthesis": ")" , "open parentheses": "(" , "close parentheses": ")" , "open parenthesis": "(" , "close parenthesis": ")" } # Dictionary mapping words to mathematical symbols
+    for word, symbol in mathematics.items(): # Replace words with their corresponding mathematical symbols
+        transcription = transcription.replace(word, symbol) # Replace the word with its corresponding mathematical symbol
+    transcription = transcription.replace("?","")
+
+
+
+     # Remove phrases
+    phrases_to_remove = ["what's the value of", "what's the result of", "what's the answer to", "what's the solution to","the solution to","tell me", "how do you", "what's the", "what is", "calculate", "compute", "can you", "please",] # List of phrases to remove from the transcription
+    for phrase in phrases_to_remove:
+            transcription = transcription.replace(phrase, "")
+    return transcription
+
+
 
     # Main execution block for the script
 if __name__ == "__main__": # Ensure the code below only runs when the script is executed directly
@@ -66,20 +85,5 @@ if __name__ == "__main__": # Ensure the code below only runs when the script is 
     stop_recording.set()
     recording_thread.join()
     transcription = transcription_queue.get()  # Retrieve the transcription result from the queue
+    transcription = process_transcription(transcription)
     print("Final Transcription:", transcription)  # Print the final transcription result
-
-
-
-    # Process the transcription for mathematical expressions
-    transcription = transcription.rstrip(".?,! ") # Remove trailing punctuation and spaces from the transcription
-    transcription = transcription.lower() # Convert the transcription to lowercase for consistent processing
-    mathematics = {"times": "*", "multiply": "*", "plus": "+", "add": "+", "minus": "-", "subtract": "-", "divided by": "/", "divide": "/", "over": "/", "added to": "+", "subtracted from": "-", "the solution to": ""} # Dictionary mapping words to mathematical symbols
-    for word, symbol in mathematics.items(): # Replace words with their corresponding mathematical symbols
-        transcription = transcription.replace(word, symbol) # Replace the word with its corresponding mathematical symbol
-    transcription = transcription.replace("?","")
-
-    # Remove phrases
-    phrases_to_remove = ["what is", "calculate", "compute", "can you", "please", "tell me", "how do you", "what's the", "what's the value of", "what's the result of", "what's the answer to", "what's the solution to", "what's the value of", "what's the result of", "what's the answer to", "what's the solution to"] # List of phrases to remove from the transcription
-    for phrase in phrases_to_remove:
-         transcription = transcription.replace(phrase, "")
-    print("Processed Transcription:", transcription)
