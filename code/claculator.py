@@ -302,7 +302,9 @@ def check_transcription():
         print(transcription) # Print the transcription for debugging purposes
         current_value.set(transcription)
         mic_button.config(text="MIC", state="normal")
-        
+
+
+
 mic_button = tk.Button(
     frame,
     text="MIC",
