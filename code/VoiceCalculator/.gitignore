@@ -1,0 +1,5 @@
+.venv-mac/
+.venv-win/
+__pycache__/
+
+.venv-voice

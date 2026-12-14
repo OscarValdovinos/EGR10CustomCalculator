@@ -1,0 +1,4 @@
+pocketsphinx==5.1.1
+sounddevice>=0.5,<1
+faster-whisper>=1.1,<2
+tkwebview2; sys_platform == "win32"

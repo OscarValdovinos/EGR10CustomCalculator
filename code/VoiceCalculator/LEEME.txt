@@ -1,0 +1,57 @@
+THE 3 O CALCULATOR | Asistente de voz
+
+Descomprime la carpeta completa. Para escuchar la calculadora, abre
+VoiceCalculator.py en VS Code y pulsa Run Python File. Usa Python con Tk.
+Para activar también Mic, usa Python 3.13 y sigue estos pasos en la carpeta.
+
+Mac    En Terminal, ejecuta bash Start-Mac.command
+Windows    Abre Start-Windows.bat
+
+Los lanzadores instalan las dependencias del micrófono la primera vez.
+El selector de idioma cambia los saludos, las respuestas y la lectura de resultados.
+Elige Español, English, हिन्दी (hindi), 日本語 (japonés), Français, Русский o Português.
+La calculadora usa voces locales de macOS o voces compatibles con System.Speech
+en Windows. Si falta una voz, instala una compatible y reinicia la calculadora.
+Puedes leer las respuestas en pantalla aunque no haya audio.
+
+PREGUNTAS GUIADAS
+Elige Español o English. Escribe en el campo junto a Mic y pulsa Enter.
+También puedes pulsar Mic, esperar el aviso y hablar durante diez segundos.
+El reconocimiento local usa Whisper. Revisa la transcripción antes de continuar.
+Si la pregunta se entendió mal, pulsa AC y vuelve a escribirla.
+AC borra también las medidas guardadas. Las otras cinco voces sirven para
+las respuestas numéricas básicas, sin diálogo guiado en esos idiomas.
+
+Ejemplo de práctica con datos inventados
+1. Escribe «Quiero medir Levi's Stadium con una cinta de 8 pies».
+2. Responde «perímetro exterior» y luego indica cuántos tramos contaste.
+3. Si introduces 100.5, la estimación de práctica es 804 pies.
+El resultado corresponde al recorrido medido. No es un dato oficial del estadio.
+Una talla de zapato no es una unidad. Mide el pie o paso que vayas a usar.
+
+Para estimar la altura de un árbol escribe «altura de un árbol».
+Responde con tu estatura, la longitud de tu sombra y la sombra del árbol.
+Usa suelo nivelado y mide ambas sombras al mismo tiempo.
+
+También acepta áreas, perímetros, volumen de cajas, conversiones de longitud,
+porcentajes y raíces. Usa cifras con unidad, por ejemplo 2.5 m, 8 ft, 75 cm.
+El modelo para cuartos y jardines es rectangular. Para una forma irregular,
+divide el área en figuras conocidas o mide el contorno directamente.
+
+
+PANEL DE PREGUNTAS Y FUENTES
+Elige Español o English. Prueba «¿Cómo mido mi cuarto?», luego «5 por 4 m»,
+«¿Y el perímetro?» y «volumen». Añade «3 m» cuando pida la altura.
+Puedes dar un lado a la vez. Usa AC para empezar con otro cuarto.
+También puedes preguntar cómo medir sin cinta, cómo calcular pintura,
+«20% de descuento en 80», «promedio de 7, 8 y 9» o «¿qué es el área?».
+
+Fuentes muestra referencias del tema o el procedimiento del cálculo local.
+Las medidas que introduces son tuyas. Los enlaces son material de consulta.
+
+Todas las respuestas se muestran en la calculadora. Ejemplo local: 2x + 3 = 11.
+Google está activo de inicio. Las consultas generales de texto o voz se
+envían a Google como texto para mostrar resultados. Evita datos personales.
+Desmarca Google para trabajar sin consultas externas. Para volver a calcular
+pulsa Volver al teclado. Los resultados aparecen dentro de la ventana.
+En Windows se requiere el entorno de ejecución Edge WebView2.
