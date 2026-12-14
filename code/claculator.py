@@ -1,10 +1,11 @@
+import threading
 import tkinter as tk
 import math
 import ast
 import operator
 import matplotlib.pyplot as plt
 from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg
-
+import Speechtotext as stt
 
 # WINDOW
 
@@ -260,6 +261,7 @@ def create_button(text, value, row, column, scientific=False):
         relief="raised",
         bd=1,
         command=lambda: press(value)
+        
     )
 
     button.grid(
@@ -271,6 +273,62 @@ def create_button(text, value, row, column, scientific=False):
     )
 
     return button
+
+# MICROPHONE BUTTON
+
+is_recording = False
+def toggle_recording():
+    global is_recording
+    if is_recording:
+        stt.request_stop_recording()
+        is_recording = False
+        mic_button.config(text="MIC")
+        mic_button.config(state="disabled", text= "PROCESSING")
+    else:
+        stt.start_recording()
+        is_recording = True
+        mic_button.config(text="STOP", state="normal")
+def check_transcription():
+    if stt.transcription_queue.empty():
+        window.after(100, check_transcription)
+    else:
+        mic_button.config(text="MIC", state="normal")
+        queue = stt.transcription_queue
+        transcription = queue.get()
+        transcription = stt.process_transcription(transcription)
+        current_value.set(transcription)
+        window.after(100, check_transcription)
+        
+mic_button = tk.Button(
+    frame,
+    text="MIC",
+    font=("Arial", 15),
+    bg="#d4d4d4",
+    fg="black",
+    activebackground="#bbbbbb",
+    activeforeground="black",
+    highlightbackground="#d4d4d4",
+    relief="raised",
+    bd=1,
+    command=lambda: toggle_recording()
+
+)
+mic_button.grid(
+    row=0,
+    column=4,
+    sticky="nsew",
+    padx=3,
+    pady=3
+)
+
+
+
+# TEXT TO SPEECH INITIALIZATION
+
+
+
+stt.start_recording()
+
 
 
 # SCIENTIFIC BUTTONS
