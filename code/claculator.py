@@ -274,30 +274,34 @@ def create_button(text, value, row, column, scientific=False):
 
     return button
 
-# MICROPHONE BUTTON
 
+
+# MICROPHONE BUTTON FUNCTIONALITY
 is_recording = False
 def toggle_recording():
-    global is_recording
+    global is_recording # Declare the variable as global to modify it within the function
     if is_recording:
-        stt.request_stop_recording()
+        stt.request_stop_recording() # Request the speech-to-text system to stop recording
         is_recording = False
-        mic_button.config(text="MIC")
-        mic_button.config(state="disabled", text= "PROCESSING")
+        mic_button.config(state="disabled", text= "PROCESSING") # Disable the microphone button and update its text
+        check_transcription() # Start checking for transcription after stopping recording
     else:
         stt.start_recording()
         is_recording = True
-        mic_button.config(text="STOP", state="normal")
+        mic_button.config(text="STOP", state="normal") # Enable the microphone button and update its text
+
+
+
 def check_transcription():
     if stt.transcription_queue.empty():
         window.after(100, check_transcription)
     else:
-        mic_button.config(text="MIC", state="normal")
         queue = stt.transcription_queue
-        transcription = queue.get()
+        transcription = queue.get() # Get the transcription from the queue
         transcription = stt.process_transcription(transcription)
+        print(transcription) # Print the transcription for debugging purposes
         current_value.set(transcription)
-        window.after(100, check_transcription)
+        mic_button.config(text="MIC", state="normal")
         
 mic_button = tk.Button(
     frame,
@@ -320,14 +324,6 @@ mic_button.grid(
     padx=3,
     pady=3
 )
-
-
-
-# TEXT TO SPEECH INITIALIZATION
-
-
-
-stt.start_recording()
 
 
 
