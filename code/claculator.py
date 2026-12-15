@@ -448,9 +448,12 @@ def keyboard_input(event):
 display.bind("<KeyPress>", keyboard_input)
 
 # #HOTKEYS
-
+setting_hotkeys = False
 hotkeys_enabled = False
 def route_hotkey(k):
+   if(setting_hotkeys):
+        return
+
    print("Routing Key:" + k)
    if (not bool(ctypes.windll.user32.GetKeyState(0x90) & 1)):
        print("numlock off")
@@ -494,7 +497,8 @@ def edit_config(oldkey, newkey):
     
 
 def set_hotkeys():
-    remove_hotkeys()
+    global setting_hotkeys
+    setting_hotkeys = True
     new_bindings = {}
     tempwin = tk.Toplevel()
     tempwin.title("Set your hotkeys")
@@ -526,11 +530,11 @@ def set_hotkeys():
     with open("config.json", "w") as file:
         json.dump(config, file, indent=4)
     tempwin.destroy()
-    toggle_hotkeys()
+    setting_hotkeys = False
 
 set_hotkey = tk.Button(
         window,
-        text="Settings",
+        text="Set Hotkey",
         font=("Arial", 15),
         bg="#ffffff",
         fg="black",
