@@ -7,6 +7,7 @@ from turtle import goto
 import matplotlib.pyplot as plt
 from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg
 import Speechtotext as stt
+import Screen_capture as sc
 import keyboard
 import json
 import ctypes
@@ -343,6 +344,34 @@ mic_button.grid(
 )
 
 
+#SCREEN CAPTURE BUTTON FUNCTIONALITY
+def capture_screen():
+    numbers = sc.capture_numbers() # Call the capture_numbers function from the Screen_capture module to capture numbers from the screen
+    if numbers is not None:
+        current_value.set(current_value.get() + str(numbers)) # Adds the captured numbers to the current value in the calculator display
+
+screen_capture_button = tk.Button(
+    frame,
+    text="CAPTURE",
+    font=("Arial", 15),
+    bg="#d4d4d4",
+    fg="black",
+    activebackground="#bbbbbb",
+    activeforeground="black",
+    highlightbackground="#d4d4d4",
+    relief="raised",
+    bd=1,
+    command=capture_screen # Set the command to call the capture_screen function when the button is clicked
+)
+screen_capture_button.grid(
+    row=0,
+    column=5,
+    sticky="nsew",
+    padx=3,
+    pady=3
+)
+
+
 
 # SCIENTIFIC BUTTONS
 
@@ -418,7 +447,7 @@ def keyboard_input(event):
 
 display.bind("<KeyPress>", keyboard_input)
 
-#HOTKEYS
+# #HOTKEYS
 
 hotkeys_enabled = False
 def route_hotkey(k):
@@ -516,7 +545,7 @@ set_hotkey = tk.Button(
 
 set_hotkey.pack(side="top", anchor="nw", before=frame)
 
-# START APPLICATION
+#START APPLICATION
 toggle_hotkeys()
 
 window.mainloop()
