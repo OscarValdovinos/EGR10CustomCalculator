@@ -3,9 +3,16 @@ import tkinter as tk
 import math
 import ast
 import operator
+from turtle import goto
 import matplotlib.pyplot as plt
 from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg
 import Speechtotext as stt
+import keyboard
+import json
+import ctypes
+
+with open("config.json", "r") as file:
+    config = json.load(file)
 
 # WINDOW
 
@@ -27,8 +34,10 @@ title = tk.Label(
     bg="#f5f5f5",
     fg="black"
 )
-
 title.pack(pady=10)
+        
+
+
 
 # DISPLAY
 
@@ -204,7 +213,6 @@ def press(value):
             mode_button.config(text="DEG")
         else:
             mode_button.config(text="RAD")
-
     elif value == "AC":
 
         current_value.set("")
@@ -223,6 +231,12 @@ def press(value):
 
         evaluate_result()
 
+    elif value == "decimal point":
+
+        current_value.set(
+            current_value.get() + "."
+        )
+        finished = False
     else:
 
         if current_value.get() == "Error":
@@ -245,7 +259,7 @@ def press(value):
 
 # CREATE BUTTON
 
-def create_button(text, value, row, column, scientific=False):
+def create_button(text, value, name, row, column, scientific=False):
 
     color = "#d4d4d4" if scientific else "#ffffff"
 
@@ -260,6 +274,7 @@ def create_button(text, value, row, column, scientific=False):
         highlightbackground=color,
         relief="raised",
         bd=1,
+        name=name,
         command=lambda: press(value)
         
     )
@@ -331,49 +346,49 @@ mic_button.grid(
 
 # SCIENTIFIC BUTTONS
 
-mode_button = create_button("DEG", "MODE", 0, 0, True)
+mode_button = create_button("DEG", "MODE", "mode", 0, 0, True)
 
-create_button("sin", "sin(", 0, 1, True)
-create_button("cos", "cos(", 0, 2, True)
-create_button("tan", "tan(", 0, 3, True)
+create_button("sin", "sin(","sin", 0, 1, True)
+create_button("cos", "cos(","cos", 0, 2, True)
+create_button("tan", "tan(","tan", 0, 3, True)
 
-create_button("ln", "ln(", 1, 0, True)
-create_button("log", "log(", 1, 1, True)
-create_button("√", "√(", 1, 2, True)
-create_button("xʸ", "^", 1, 3, True)
+create_button("ln", "ln(","ln", 1, 0, True)
+create_button("log", "log(","log", 1, 1, True)
+create_button("√", "√(","sqrt", 1, 2, True)
+create_button("xʸ", "^","exp", 1, 3, True)
 
-create_button("π", "π", 2, 0, True)
-create_button("e", "e", 2, 1, True)
-create_button("x²", "^2", 2, 2, True)
-create_button("⌫", "BACK", 2, 3)
+create_button("π", "π","pi", 2, 0, True)
+create_button("e", "e","e", 2, 1, True)
+create_button("x²", "^2","square", 2, 2, True)
+create_button("⌫", "BACK","back", 2, 3)
 
 
 # NORMAL BUTTONS
 
-create_button("(", "(", 3, 0)
-create_button(")", ")", 3, 1)
-create_button("%", "%", 3, 2)
-create_button("AC", "AC", 3, 3)
+create_button("(", "(","left_para", 3, 0)
+create_button(")", ")","right_para", 3, 1)
+create_button("%", "%","perc", 3, 2)
+create_button("AC", "AC","clear", 3, 3)
 
-create_button("7", "7", 4, 0)
-create_button("8", "8", 4, 1)
-create_button("9", "9", 4, 2)
-create_button("÷", "÷", 4, 3)
+create_button("7", "7","7", 4, 0)
+create_button("8", "8","8", 4, 1)
+create_button("9", "9","9", 4, 2)
+create_button("÷", "÷","/", 4, 3)
 
-create_button("4", "4", 5, 0)
-create_button("5", "5", 5, 1)
-create_button("6", "6", 5, 2)
-create_button("×", "×", 5, 3)
+create_button("4", "4","4", 5, 0)
+create_button("5", "5","5", 5, 1)
+create_button("6", "6","6", 5, 2)
+create_button("*", "*","*", 5, 3)
 
-create_button("1", "1", 6, 0)
-create_button("2", "2", 6, 1)
-create_button("3", "3", 6, 2)
-create_button("−", "−", 6, 3)
+create_button("1", "1","1", 6, 0)
+create_button("2", "2","2", 6, 1)
+create_button("3", "3","3", 6, 2)
+create_button("−", "−","-", 6, 3)
 
-create_button("0", "0", 7, 0)
-create_button(".", ".", 7, 1)
-create_button("=", "=", 7, 2)
-create_button("+", "+", 7, 3)
+create_button("0", "0","0", 7, 0)
+create_button(".", ".","decimal", 7, 1)
+create_button("=", "=","=", 7, 2)
+create_button("+", "+","+", 7, 3)
 
 
 # KEYBOARD SUPPORT
@@ -403,7 +418,105 @@ def keyboard_input(event):
 
 display.bind("<KeyPress>", keyboard_input)
 
+#HOTKEYS
+
+hotkeys_enabled = False
+def route_hotkey(k):
+   print("Routing Key:" + k)
+   if (not bool(ctypes.windll.user32.GetKeyState(0x90) & 1)):
+       print("numlock off")
+       return
+   if k in config["numpad"]:
+       hotkeyname = config["numpad"][k]
+       if hotkeyname in frame.children:
+           press(hotkeyname)
+       else:
+           if hotkeyname == "toggle hotkeys":
+               toggle_hotkeys()
+
+def remove_hotkeys():
+    for key, value in config["numpad"].items():
+        if value != "toggle hotkeys":
+           keyboard.remove_hotkey(int(key))
+        else:
+            print("Toggle Hotkey is :" + key)
+    hotkeys_enabled = False
+
+
+
+def toggle_hotkeys():
+    global hotkeys_enabled
+    if hotkeys_enabled == False:
+        for key in config["numpad"]:
+            key_value = config["numpad"][key]
+            print("creating hotkey for:" + str(key))
+            keyboard.add_hotkey(int(key), route_hotkey, args=(key,))
+    else:
+         remove_hotkeys()
+    hotkeys_enabled = not hotkeys_enabled
+
+
+#SET HOTKEY BUTTON
+def edit_config(oldkey, newkey):
+    value = config["numpad"].pop(oldkey, None)
+    if value is not None:
+        config["numpad"][newkey] = value
+        return True
+    
+
+def set_hotkeys():
+    remove_hotkeys()
+    new_bindings = {}
+    tempwin = tk.Toplevel()
+    tempwin.title("Set your hotkeys")
+    tempwin.configure(bg="#f5f5f5")
+    tempwin.geometry("820x410")
+    currenthotkey = tk.Label(tempwin, text="",font=("Arial", 20))
+    currenthotkey.pack()
+    for oldkey in list(config["numpad"]):
+        currenthotkey.config(text = "Press a key for " + str(config["numpad"][oldkey]) + ".")
+        tempwin.update()
+        newkey = keyboard.read_event()
+        while newkey.event_type != "up":
+            newkey = keyboard.read_event()
+        validkey = not new_bindings.__contains__(str(newkey.scan_code))
+        while not validkey:
+            currenthotkey.config(text = str(newkey) + " is already bound.\n Pick a different key to bind to " + str(config["numpad"][oldkey]))
+            tempwin.update()
+            newkey = keyboard.read_event()
+            while newkey.event_type != "up":
+                 newkey = keyboard.read_event()      
+            validkey = not new_bindings.__contains__(str(newkey.scan_code))            
+        currenthotkey.config(text = str(config["numpad"][oldkey]) + " set to " + str(newkey.name) +".\n Press any key to continue.")
+        tempwin.update()
+        new_bindings[str(newkey.scan_code)] = str(config["numpad"][oldkey])
+        newkey = keyboard.read_event()
+        while newkey.event_type != "up":
+            newkey = keyboard.read_event() 
+    config["numpad"] = new_bindings
+    with open("config.json", "w") as file:
+        json.dump(config, file, indent=4)
+    tempwin.destroy()
+    toggle_hotkeys()
+
+set_hotkey = tk.Button(
+        window,
+        text="Settings",
+        font=("Arial", 15),
+        bg="#ffffff",
+        fg="black",
+        activebackground="#bbbbbb",
+        activeforeground="black",
+        highlightbackground="#ffffff",
+        relief="raised",
+        bd=1,
+        name="sethotkey",
+        command=set_hotkeys
+    )
+
+set_hotkey.pack(side="top", anchor="nw", before=frame)
 
 # START APPLICATION
+toggle_hotkeys()
 
 window.mainloop()
