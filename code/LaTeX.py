@@ -4,21 +4,19 @@ import tkinter as tk
 import matplotlib
 import matplotlib.pyplot as plt
 
-root = tk.Tk()
-fig, ax = plt.subplots()
-
 supported = {
- "sqrt" : r'\sqrt{\square}', 
- "^" : r'\square^{\square}',  
+ "sqrt" : r'\sqrt{□}', 
+ "^" : r'□^{□}',  
  "pi" : r'\pi',   
- "/" : r'\frac{\square}{\square}',  
- "_" : r'\square_{\square}',  
+ "/" : r'\frac{□}{□}',  
+ "_" : r'□_{□}',  
  "times" : r'\times',  
  "*" : r'\cdot',  
  "inf" : r'\infty',
- "abs" : r'\left|\square\right|',
- "log" : r'\log_{\square}{\square}',
- "ln" : r'\ln{\square}'
+ "abs" : r'\left|□\right|',
+ "log" : r'\log_{□}{□}',
+ "ln" : r'\ln{□}',
+ "nroot": r'\sqrt[□]{□}'
 }
 
 def Textify (input):
