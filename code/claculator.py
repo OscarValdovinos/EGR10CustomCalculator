@@ -455,6 +455,7 @@ setting_hotkeys = False
 hotkeys_enabled = False
 def route_hotkey(k):
    global setting_hotkeys
+   print ("setting hotkey: " + str(setting_hotkeys))
    curfocus = window.focus_displayof()
    if curfocus is not None:
         topwindow = curfocus.winfo_toplevel()
@@ -478,23 +479,32 @@ def route_hotkey(k):
 
 def remove_hotkeys():
     global hotkeys_enabled
+    global setting_hotkeys
     for key, value in config["numpad"].items():
         if value != "toggle hotkeys":
            keyboard.remove_hotkey(int(key))
            print("removed key " + key)
-        else:
-            print("Toggle Hotkey is :" + key)
-
+        elif setting_hotkeys and value == "toggle hotkeys":
+            keyboard.remove_hotkey(int(key))
+            print("removed key " + key)
+            
 
 
 def toggle_hotkeys():
     global hotkeys_enabled
+    
     print("hotkeys_enabled = " + str(hotkeys_enabled))
     if hotkeys_enabled == False:
         for key in config["numpad"]:
             key_value = config["numpad"][key]
             if key_value != "toggle hotkeys":
                 print("creating hotkey for:" + str(key))
+                keyboard.add_hotkey(int(key), route_hotkey, args=(key,))
+            else:
+                try:
+                    keyboard.remove_hotkey(int(key))
+                except:
+                    pass
                 keyboard.add_hotkey(int(key), route_hotkey, args=(key,))
     elif hotkeys_enabled == True:
          print("removing hotkeys")
@@ -514,6 +524,7 @@ def set_hotkeys():
     global setting_hotkeys
     setting_hotkeys = True
     new_bindings = {}
+    toggle_hotkeys()
     tempwin = tk.Toplevel()
     tempwin.title("Set your hotkeys")
     tempwin.configure(bg="#f5f5f5")
@@ -545,6 +556,7 @@ def set_hotkeys():
         json.dump(config, file, indent=4)
     tempwin.destroy()
     setting_hotkeys = False
+    toggle_hotkeys()
 
 set_hotkey = tk.Button(
         frame,
