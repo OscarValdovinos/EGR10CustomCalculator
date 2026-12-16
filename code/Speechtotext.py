@@ -5,6 +5,7 @@ from faster_whisper import WhisperModel
 # io is used to handle input and output, such as converting audio data to a file-like object
 import io 
 # threading is used to run tasks concurrently, such as listening for audio while processing it
+import re # re is used for regular expression operations, such as searching and replacing text patterns
 import threading
 # io is used to handle input and output, such as converting audio data to a file-like object
 import queue # Import queue for managing thread-safe data structures
@@ -80,8 +81,7 @@ def process_transcription(transcription):
     phrases_to_remove = ["what's the value of", "what's the result of", "what's the answer to", "what's the solution to","the solution to","tell me", "how do you", "what's the", "what is", "calculate", "compute", "can you", "please",] # List of phrases to remove from the transcription
     for phrase in phrases_to_remove:
             transcription = transcription.replace(phrase, "")
-    return transcription
-
+            transcription = re.sub(r'[^0-9+\-*/().\s]+', ' ', transcription)
 
 
     # Main execution block for the script
