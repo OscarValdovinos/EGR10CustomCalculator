@@ -82,6 +82,7 @@ def process_transcription(transcription):
     for phrase in phrases_to_remove:
             transcription = transcription.replace(phrase, "")
             transcription = re.sub(r'[^0-9+\-*/().\s]+', ' ', transcription)
+            return transcription.strip() # Return the processed transcription with leading and trailing spaces removed
 
 
     # Main execution block for the script
