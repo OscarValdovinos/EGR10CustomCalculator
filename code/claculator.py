@@ -4,6 +4,8 @@ import math
 import ast
 import operator
 from turtle import goto
+from _pytest.recwarn import T
+from matplotlib.cm import hot
 import matplotlib.pyplot as plt
 from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg
 import Speechtotext as stt
@@ -258,40 +260,6 @@ def press(value):
     display.icursor(tk.END)
 
 
-# CREATE BUTTON
-
-def create_button(text, value, name, row, column, scientific=False):
-
-    color = "#d4d4d4" if scientific else "#ffffff"
-
-    button = tk.Button(
-        frame,
-        text=text,
-        font=("Arial", 15),
-        bg=color,
-        fg="black",
-        activebackground="#bbbbbb",
-        activeforeground="black",
-        highlightbackground=color,
-        relief="raised",
-        bd=1,
-        name=name,
-        command=lambda: press(value)
-        
-    )
-
-    button.grid(
-        row=row,
-        column=column,
-        sticky="nsew",
-        padx=3,
-        pady=3
-    )
-
-    return button
-
-
-
 # MICROPHONE BUTTON FUNCTIONALITY
 is_recording = False
 def toggle_recording():
@@ -370,6 +338,39 @@ screen_capture_button.grid(
     padx=3,
     pady=3
 )
+
+# CREATE BUTTON
+
+def create_button(text, value, name, row, column, scientific=False):
+
+    color = "#d4d4d4" if scientific else "#ffffff"
+
+    button = tk.Button(
+        frame,
+        text=text,
+        font=("Arial", 15),
+        bg=color,
+        fg="black",
+        activebackground="#bbbbbb",
+        activeforeground="black",
+        highlightbackground=color,
+        relief="raised",
+        bd=1,
+        name=name,
+        command=lambda: press(value)
+        
+    )
+
+    button.grid(
+        row=row,
+        column=column,
+        sticky="nsew",
+        padx=3,
+        pady=3
+    )
+
+    return button
+
 
 
 
@@ -451,13 +452,11 @@ display.bind("<KeyPress>", keyboard_input)
 setting_hotkeys = False
 hotkeys_enabled = False
 def route_hotkey(k):
+   global setting_hotkeys
    if(setting_hotkeys):
         return
 
    print("Routing Key:" + k)
-   if (not bool(ctypes.windll.user32.GetKeyState(0x90) & 1)):
-       print("numlock off")
-       return
    if k in config["numpad"]:
        hotkeyname = config["numpad"][k]
        if hotkeyname in frame.children:
@@ -467,23 +466,27 @@ def route_hotkey(k):
                toggle_hotkeys()
 
 def remove_hotkeys():
+    global hotkeys_enabled
     for key, value in config["numpad"].items():
         if value != "toggle hotkeys":
            keyboard.remove_hotkey(int(key))
+           print("removed key " + key)
         else:
             print("Toggle Hotkey is :" + key)
-    hotkeys_enabled = False
 
 
 
 def toggle_hotkeys():
     global hotkeys_enabled
+    print("hotkeys_enabled = " + str(hotkeys_enabled))
     if hotkeys_enabled == False:
         for key in config["numpad"]:
             key_value = config["numpad"][key]
-            print("creating hotkey for:" + str(key))
-            keyboard.add_hotkey(int(key), route_hotkey, args=(key,))
-    else:
+            if key_value != "toggle hotkeys":
+                print("creating hotkey for:" + str(key))
+                keyboard.add_hotkey(int(key), route_hotkey, args=(key,))
+    elif hotkeys_enabled == True:
+         print("removing hotkeys")
          remove_hotkeys()
     hotkeys_enabled = not hotkeys_enabled
 
@@ -534,7 +537,7 @@ def set_hotkeys():
 
 set_hotkey = tk.Button(
         window,
-        text="Set Hotkey",
+        text="Set Hotkeys",
         font=("Arial", 15),
         bg="#ffffff",
         fg="black",
@@ -550,6 +553,12 @@ set_hotkey = tk.Button(
 set_hotkey.pack(side="top", anchor="nw", before=frame)
 
 #START APPLICATION
-toggle_hotkeys()
+if hotkeys_enabled == False:
+    for key in config["numpad"]:
+        key_value = config["numpad"][key]
+        if key_value == "toggle hotkeys":
+            print("creating hotkey for:" + str(key))
+            keyboard.add_hotkey(int(key), route_hotkey, args=(key,))
+    toggle_hotkeys()
 
 window.mainloop()
