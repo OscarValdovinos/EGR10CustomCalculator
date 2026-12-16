@@ -16,6 +16,8 @@
         "81": "3",
         "82": "0",
         "83": "decimal point",
-        "88": "toggle hotkeys"
+        "88": "toggle hotkeys",
+        "63": "capture screen",
+        "64": "capture mic"
     }
 }

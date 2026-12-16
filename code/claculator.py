@@ -4,7 +4,6 @@ import math
 import ast
 import operator
 from turtle import goto
-from _pytest.recwarn import T
 from matplotlib.cm import hot
 import matplotlib.pyplot as plt
 from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg
@@ -13,6 +12,7 @@ import Screen_capture as sc
 import keyboard
 import json
 import ctypes
+from testLaTeX import TestLaT
 
 with open("config.json", "r") as file:
     config = json.load(file)
@@ -27,6 +27,8 @@ window.configure(bg="#f5f5f5")
 
 degrees = True
 finished = False
+
+latwin = None #this would store the LaTeX window if its been opened.
 
 # TITLE
 
@@ -300,7 +302,7 @@ mic_button = tk.Button(
     highlightbackground="#d4d4d4",
     relief="raised",
     bd=1,
-    command=lambda: toggle_recording()
+    command= toggle_recording
 
 )
 mic_button.grid(
@@ -448,14 +450,18 @@ def keyboard_input(event):
 
 display.bind("<KeyPress>", keyboard_input)
 
-# #HOTKEYS
+# HOTKEYS
 setting_hotkeys = False
 hotkeys_enabled = False
 def route_hotkey(k):
    global setting_hotkeys
-   if(setting_hotkeys):
+   curfocus = window.focus_displayof()
+   if curfocus is not None:
+        topwindow = curfocus.winfo_toplevel()
+        if topwindow == window:
+            return
+   if(setting_hotkeys or (latwin is not None and latwin.isfocused())):
         return
-
    print("Routing Key:" + k)
    if k in config["numpad"]:
        hotkeyname = config["numpad"][k]
@@ -464,6 +470,11 @@ def route_hotkey(k):
        else:
            if hotkeyname == "toggle hotkeys":
                toggle_hotkeys()
+           if hotkeyname == "capture screen":
+               capture_screen()
+           if hotkeyname == "capture mic":
+               toggle_recording()
+
 
 def remove_hotkeys():
     global hotkeys_enabled
@@ -491,7 +502,7 @@ def toggle_hotkeys():
     hotkeys_enabled = not hotkeys_enabled
 
 
-#SET HOTKEY BUTTON
+# SET HOTKEY BUTTON
 def edit_config(oldkey, newkey):
     value = config["numpad"].pop(oldkey, None)
     if value is not None:
@@ -536,23 +547,65 @@ def set_hotkeys():
     setting_hotkeys = False
 
 set_hotkey = tk.Button(
-        window,
+        frame,
         text="Set Hotkeys",
         font=("Arial", 15),
-        bg="#ffffff",
+        bg="#d4d4d4",
         fg="black",
         activebackground="#bbbbbb",
         activeforeground="black",
-        highlightbackground="#ffffff",
+        highlightbackground="#d4d4d4",
         relief="raised",
         bd=1,
         name="sethotkey",
         command=set_hotkeys
     )
 
-set_hotkey.pack(side="top", anchor="nw", before=frame)
+set_hotkey.grid(
+    row=1,
+    column=4,
+    sticky="nsew",
+    padx=3,
+    pady=3
+)
+ 
+# LaTeX TYPING WINDOW
+def latwin_none(event):
+    global latwin
+    if latwin is None:
+            return
+    if event.widget == latwin.root:
+        latwin = None
 
-#START APPLICATION
+def create_latwin():
+    global latwin
+    latwin = TestLaT()
+    latwin.root.bind("<Destroy>", latwin_none)
+
+testl = tk.Button(
+        frame,
+        text="LaTeX Displayer",
+        font=("Arial", 15),
+        bg="#d4d4d4",
+        fg="black",
+        activebackground="#bbbbbb",
+        activeforeground="black",
+        highlightbackground="#d4d4d4",
+        relief="raised",
+        bd=1,
+        name="testlatex",
+        command= create_latwin
+)
+testl.grid(
+    row=1,
+    column=5,
+    sticky="nsew",
+    padx=3,
+    pady=3
+)
+
+
+# START APPLICATION
 if hotkeys_enabled == False:
     for key in config["numpad"]:
         key_value = config["numpad"][key]
