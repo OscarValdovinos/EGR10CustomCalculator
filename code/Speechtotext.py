@@ -81,9 +81,14 @@ def process_transcription(transcription):
     phrases_to_remove = ["what's the value of", "what's the result of", "what's the answer to", "what's the solution to","the solution to","tell me", "how do you", "what's the", "what is", "calculate", "compute", "can you", "please",] # List of phrases to remove from the transcription
     for phrase in phrases_to_remove:
             transcription = transcription.replace(phrase, "")
-            transcription = re.sub(r'[^0-9+\-*/().\s]+', ' ', transcription)
-            return transcription.strip() # Return the processed transcription with leading and trailing spaces removed
-
+            # transcription = re.sub(r'[^0-9+\-*/().\s]+', ' ', transcription)
+            # transcription = re.sub(r'\b(sin|cos|tan)\b', r'\1', transcription)
+    if re.fullmatch(r'([0-9+\-*/().\s]|sin|cos|tan)+', transcription):
+        print("Transcription is valid:", transcription)
+        return transcription
+    else:
+        print("Transcription is invalid:", transcription)
+        return None
 
     # Main execution block for the script
 if __name__ == "__main__": # Ensure the code below only runs when the script is executed directly
